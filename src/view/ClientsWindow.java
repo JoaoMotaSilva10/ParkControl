@@ -156,6 +156,7 @@ public class ClientsWindow {
         painel.add(Tema.titulo("Veículos do cliente", 15), BorderLayout.NORTH);
 
         tabelaVeiculos = new Tabela("Placa", "Modelo", "Cor");
+        tabelaVeiculos.larguras(90, 70, 50);
         tabelaVeiculos.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 mostrarVeiculo();

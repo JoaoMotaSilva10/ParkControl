@@ -85,14 +85,19 @@ public final class DadosDemonstracao {
         criarEncerrada(1, "A05", agora.minusDays(1), 115, false);
         criarEncerrada(4, "B07", agora.minusMinutes(150), 85, false);
         criarEncerrada(5, "B08", agora.minusMinutes(140), 110, true);
-        criarAtiva(0, "A02", 125, 150);
-        criarAtiva(1, "A07", 80, 120);
-        criarAtiva(2, "B04", 45, 0);
-        criarAtiva(3, "B09", 15, 60);
+        // Vagas com mais de um uso, para o histórico da vaga ter o que comparar
+        criarEncerrada(3, "A01", agora.minusDays(2), 45, false);
+        criarEncerrada(2, "A02", agora.minusMinutes(420), 60, false);
+        criarEncerrada(3, "A02", agora.minusMinutes(300), 95, false);
+        criarEncerrada(1, "B04", agora.minusMinutes(260), 150, false);
+        criarAtiva(0, "A02", 125);
+        criarAtiva(1, "A07", 80);
+        criarAtiva(2, "B04", 45);
+        criarAtiva(3, "B09", 15);
     }
 
     private void criarEncerrada(int indice, String vaga, LocalDateTime entrada, int minutos, boolean perdido) {
-        Movimentacao aberta = abrir(indice, vaga, entrada, null);
+        Movimentacao aberta = abrir(indice, vaga, entrada);
         BigDecimal valor = TarifaService.calcularPermanencia(base.getConfiguracao(), minutos);
         if (perdido) {
             valor = valor.add(base.getConfiguracao().getTaxaTicketPerdido());
@@ -106,19 +111,18 @@ public final class DadosDemonstracao {
                 "Placa " + aberta.getPlaca() + ", vaga " + vaga);
     }
 
-    private void criarAtiva(int indice, String vaga, int minutosAtras, int minutosPrevistos) {
-        LocalDateTime entrada = agora.minusMinutes(minutosAtras);
-        abrir(indice, vaga, entrada, minutosPrevistos == 0 ? null : entrada.plusMinutes(minutosPrevistos));
+    private void criarAtiva(int indice, String vaga, int minutosAtras) {
+        abrir(indice, vaga, agora.minusMinutes(minutosAtras));
         base.getVagas().put(vaga, base.getVagas().get(vaga).comStatus(StatusVaga.OCUPADA));
     }
 
-    private Movimentacao abrir(int indice, String vaga, LocalDateTime entrada, LocalDateTime previsao) {
+    private Movimentacao abrir(int indice, String vaga, LocalDateTime entrada) {
         Veiculo veiculo = veiculos.get(indice);
         Cliente cliente = clientes.get(indice);
         String numero = String.format("T%s-%04d", entrada.format(DateTimeFormatter.BASIC_ISO_DATE),
                 base.getMovimentacoes().size() + 1);
         Movimentacao movimentacao = new Movimentacao(numero, veiculo.getPlaca(), veiculo.getModelo(),
-                cliente.getCpf(), cliente.getNome(), vaga, entrada, previsao, null, null, false);
+                cliente.getCpf(), cliente.getNome(), vaga, entrada, null, null, false);
         base.getMovimentacoes().put(numero, movimentacao);
         historico(entrada, TipoOperacao.ENTRADA, numero, "Placa " + veiculo.getPlaca() + ", vaga " + vaga);
         return movimentacao;

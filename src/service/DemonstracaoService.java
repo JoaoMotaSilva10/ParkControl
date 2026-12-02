@@ -16,7 +16,6 @@ import repository.ArquivoRepository;
 public class DemonstracaoService {
 
     private static final String[] MODELOS = { "Argo", "Polo", "Ka", "Fit", "Sandero" };
-    private static final int[] PREVISOES = { 30, 45, 60, 90, 120 };
 
     private final ArquivoRepository repositorio;
     private final EstacionamentoService estacionamento;
@@ -46,7 +45,7 @@ public class DemonstracaoService {
                     || repositorio.getDados().buscarAtivaPorPlaca(placa) != null);
             Cliente dono = clientes.get(ocupadas % clientes.size());
             Veiculo veiculo = new Veiculo(placa, MODELOS[ocupadas % MODELOS.length], "Prata", dono.getCpf());
-            estacionamento.registrarEntrada(veiculo, vaga.getCodigo(), PREVISOES[ocupadas % PREVISOES.length]);
+            estacionamento.registrarEntrada(veiculo, vaga.getCodigo());
             ocupadas++;
         }
         return ocupadas;

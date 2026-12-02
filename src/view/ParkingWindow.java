@@ -206,15 +206,20 @@ public class ParkingWindow {
             adicionarDado(detalhes, "Entrada", Formatador.dataHora(ocupacao.getEntrada()));
             adicionarDado(detalhes, "Ticket", ocupacao.getNumeroTicket());
 
-            BotaoPadrao btnMovimentacao = new BotaoPadrao("Ver movimentação", BotaoPadrao.Estilo.NEUTRO);
-            btnMovimentacao.addActionListener(e -> new ComprovanteDialog(frame,
+            BotaoPadrao btnTicket = new BotaoPadrao("Ver ticket", BotaoPadrao.Estilo.NEUTRO);
+            btnTicket.addActionListener(e -> new ComprovanteDialog(frame,
                     Sistema.estacionamento().gerarTicket(ocupacao)).setVisible(true));
-            detalhes.adicionarLinha(btnMovimentacao);
+            detalhes.adicionarLinha(btnTicket);
 
             BotaoPadrao btnSaida = new BotaoPadrao("Registrar saída", BotaoPadrao.Estilo.PRIMARIO);
             btnSaida.addActionListener(e -> Navegador.abrirSaida(frame, ocupacao.getPlaca()));
             detalhes.adicionarLinha(btnSaida);
         }
+        adicionarDado(detalhes, "Usos registrados",
+                String.valueOf(Sistema.estacionamento().listarMovimentacoesDaVaga(vaga.getCodigo()).size()));
+        BotaoPadrao btnMovimentacao = new BotaoPadrao("Ver movimentação", BotaoPadrao.Estilo.NEUTRO);
+        btnMovimentacao.addActionListener(e -> new MovimentacaoVagaDialog(frame, vaga).setVisible(true));
+        detalhes.adicionarLinha(btnMovimentacao);
         detalhes.finalizar();
         trocarDetalhes(detalhes);
     }

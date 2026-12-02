@@ -52,9 +52,6 @@ public class MovementWindow {
 
     private static final int ABA_ENTRADA = 0;
     private static final int ABA_SAIDA = 1;
-    private static final String[] TEXTOS_PREVISAO = { "Não informada", "30 minutos", "1 hora", "2 horas", "4 horas",
-            "8 horas" };
-    private static final int[] MINUTOS_PREVISAO = { 0, 30, 60, 120, 240, 480 };
 
     private JFrame frame;
     private JTabbedPane abas;
@@ -63,7 +60,6 @@ public class MovementWindow {
     private JTextField txtModelo;
     private JTextField txtCor;
     private JComboBox<Vaga> cbVaga;
-    private JComboBox<String> cbPrevisao;
     private JTextField txtBuscaSaida;
     private JTextArea txtDadosSaida;
     private BotaoPadrao btnConfirmarSaida;
@@ -142,8 +138,6 @@ public class MovementWindow {
 
         cbVaga = new JComboBox<>();
         formulario.adicionarCampo("Vaga disponível *", cbVaga);
-        cbPrevisao = new JComboBox<>(TEXTOS_PREVISAO);
-        formulario.adicionarCampo("Previsão de permanência", cbPrevisao);
         formulario.adicionarLinha(Tema.rotulo("A data e o horário são registrados na confirmação."));
 
         BotaoPadrao btnConfirmar = new BotaoPadrao("Confirmar entrada", BotaoPadrao.Estilo.SUCESSO);
@@ -250,7 +244,6 @@ public class MovementWindow {
         txtModelo.setText("");
         txtCor.setText("");
         cbCliente.setSelectedIndex(-1);
-        cbPrevisao.setSelectedIndex(0);
     }
 
     /** Preenche os dados quando a placa já está cadastrada. */
@@ -288,8 +281,7 @@ public class MovementWindow {
         }
         Veiculo veiculo = new Veiculo(txtPlaca.getText(), txtModelo.getText(), txtCor.getText(), cpf);
         try {
-            Ticket ticket = Sistema.estacionamento().registrarEntrada(veiculo, vaga == null ? null : vaga.getCodigo(),
-                    MINUTOS_PREVISAO[cbPrevisao.getSelectedIndex()]);
+            Ticket ticket = Sistema.estacionamento().registrarEntrada(veiculo, vaga == null ? null : vaga.getCodigo());
             limparEntrada();
             atualizarListas();
             new ComprovanteDialog(frame, ticket).setVisible(true);
@@ -362,8 +354,7 @@ public class MovementWindow {
                 + "Modelo:  " + localizada.getModelo() + "\n"
                 + "Cliente: " + localizada.getNomeCliente() + "\n"
                 + "Vaga:    " + localizada.getCodigoVaga() + "\n"
-                + "Entrada: " + Formatador.dataHora(localizada.getEntrada()) + "\n"
-                + "Previsão: " + Formatador.dataHora(localizada.getPrevisaoSaida()) + "\n\n"
+                + "Entrada: " + Formatador.dataHora(localizada.getEntrada()) + "\n\n"
                 + "Permanência: " + Formatador.duracao(previa.getMinutos()) + "\n"
                 + "Valor simulado: " + Formatador.moeda(previa.getTotal()) + "\n";
     }

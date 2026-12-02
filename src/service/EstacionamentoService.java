@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -32,11 +31,6 @@ import util.Formatador;
 
 /** Vagas, entradas, saídas e tickets (RF03 e RF04). */
 public class EstacionamentoService {
-
-    /** Quantidade mínima de permanências encerradas para calcular uma média. */
-    private static final int MINIMO_PARA_MEDIA = 3;
-    /** Quantidade máxima de vagas informada na estimativa de espera. */
-    private static final int VAGAS_NA_ESTIMATIVA = 3;
 
     private final ArquivoRepository repositorio;
 
@@ -75,12 +69,8 @@ public class EstacionamentoService {
 
     // ---------------------------------------------------------------- entrada
 
-    /**
-     * Registra a entrada do veículo na vaga escolhida.
-     *
-     * @param minutosPrevistos previsão de permanência; zero quando não informada
-     */
-    public Ticket registrarEntrada(Veiculo veiculo, String codigoVaga, int minutosPrevistos)
+    /** Registra a entrada do veículo na vaga escolhida. */
+    public Ticket registrarEntrada(Veiculo veiculo, String codigoVaga)
             throws DadosInvalidosException, VagaIndisponivelException, VeiculoJaEstacionadoException,
             RegistroEmUsoException, ArquivoDadosException {
         String placa = ValidacaoService.exigirPlaca(veiculo.getPlaca());
@@ -93,9 +83,8 @@ public class EstacionamentoService {
         Vaga vaga = exigirVagaLivre(nova, codigoVaga);
 
         LocalDateTime entrada = agora();
-        LocalDateTime previsao = minutosPrevistos > 0 ? entrada.plusMinutes(minutosPrevistos) : null;
         Movimentacao movimentacao = new Movimentacao(gerarNumeroTicket(nova, entrada), placa, salvo.getModelo(),
-                cliente.getCpf(), cliente.getNome(), vaga.getCodigo(), entrada, previsao, null, null, false);
+                cliente.getCpf(), cliente.getNome(), vaga.getCodigo(), entrada, null, null, false);
         nova.getMovimentacoes().put(movimentacao.getNumeroTicket(), movimentacao);
         nova.getVagas().put(vaga.getCodigo(), vaga.comStatus(StatusVaga.OCUPADA));
         nova.registrarHistorico(TipoOperacao.ENTRADA, movimentacao.getNumeroTicket(),
@@ -230,57 +219,33 @@ public class EstacionamentoService {
         return null;
     }
 
+    /** Todas as movimentações da vaga, da entrada mais antiga para a mais recente. */
+    public List<Movimentacao> listarMovimentacoesDaVaga(String codigoVaga) {
+        List<Movimentacao> encontradas = new ArrayList<>();
+        for (Movimentacao m : repositorio.getDados().getMovimentacoes().values()) {
+            if (m.getCodigoVaga().equals(codigoVaga)) {
+                encontradas.add(m);
+            }
+        }
+        encontradas.sort((a, b) -> a.getEntrada().compareTo(b.getEntrada()));
+        return encontradas;
+    }
+
+    /** Minutos que o veículo ficou na vaga; se ainda estiver nela, conta até agora. */
+    public static long minutosDePermanencia(Movimentacao m) {
+        LocalDateTime fim = m.estaAtiva() ? agora() : m.getSaida();
+        return Math.max(0, Duration.between(m.getEntrada(), fim).toMinutes());
+    }
+
     // ----------------------------------------------------------- lotação RN05
 
     public String montarMensagemLotacao() {
-        StringBuilder mensagem = new StringBuilder("Estacionamento cheio: não há vagas livres.\n");
-        mensagem.append(estimarDisponibilidade(agora()));
+        StringBuilder mensagem = new StringBuilder("Estacionamento cheio: não há vagas livres.");
         String alternativa = getConfiguracao().getEstacionamentoAlternativo();
         if (!alternativa.isEmpty()) {
             mensagem.append("\nAlternativa próxima: ").append(alternativa);
         }
         return mensagem.toString();
-    }
-
-    /** Usa a previsão informada na entrada ou, na falta dela, a média das permanências encerradas. */
-    public String estimarDisponibilidade(LocalDateTime momento) {
-        long media = calcularMediaPermanencia();
-        List<Long> esperas = new ArrayList<>();
-        int atrasados = 0;
-        for (Movimentacao ativa : listarAtivas()) {
-            LocalDateTime previsao = ativa.getPrevisaoSaida();
-            if (previsao == null && media > 0) {
-                previsao = ativa.getEntrada().plusMinutes(media);
-            }
-            if (previsao != null && previsao.isAfter(momento)) {
-                esperas.add((Duration.between(momento, previsao).getSeconds() + 59) / 60);
-            } else if (previsao != null) {
-                atrasados++;
-            }
-        }
-        if (!esperas.isEmpty()) {
-            Collections.sort(esperas);
-            int quantidade = Math.min(VAGAS_NA_ESTIMATIVA, esperas.size());
-            return "Previsão: " + (quantidade == 1 ? "1 vaga" : quantidade + " vagas") + " em aproximadamente "
-                    + Formatador.duracao(esperas.get(quantidade - 1)) + ".";
-        }
-        if (atrasados > 0) {
-            return atrasados + " veículo(s) já passaram da previsão de saída e podem sair a qualquer momento.";
-        }
-        return "Não foi possível estimar o tempo de espera.";
-    }
-
-    /** Média em minutos, ou zero quando não há dados suficientes. */
-    private long calcularMediaPermanencia() {
-        long total = 0;
-        int quantidade = 0;
-        for (Movimentacao movimentacao : repositorio.getDados().getMovimentacoes().values()) {
-            if (!movimentacao.estaAtiva()) {
-                total += Duration.between(movimentacao.getEntrada(), movimentacao.getSaida()).toMinutes();
-                quantidade++;
-            }
-        }
-        return quantidade < MINIMO_PARA_MEDIA ? 0 : total / quantidade;
     }
 
     // ----------------------------------------------------------- configuração

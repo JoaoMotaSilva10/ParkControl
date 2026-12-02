@@ -46,6 +46,9 @@ public class MenuLateral extends JPanel {
             adicionar(item, 4);
         }
         add(Box.createVerticalGlue());
+        ItemMenu configuracoes = new ItemMenu("Configurações", false);
+        configuracoes.addActionListener(e -> Navegador.abrirConfiguracoes(frame, atual));
+        adicionar(configuracoes, 4);
         ItemMenu sair = new ItemMenu("Sair", false);
         sair.addActionListener(e -> Navegador.sair(frame));
         adicionar(sair, 0);

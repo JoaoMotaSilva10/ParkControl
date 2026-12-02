@@ -30,7 +30,6 @@ public class Ticket {
                 + "Cliente:  " + movimentacao.getNomeCliente() + "\n"
                 + "Vaga:     " + movimentacao.getCodigoVaga() + "\n"
                 + "Entrada:  " + Formatador.dataHora(movimentacao.getEntrada()) + "\n"
-                + "Previsão: " + Formatador.dataHora(movimentacao.getPrevisaoSaida()) + "\n"
                 + "----------------------------------------\n"
                 + "Apresente este comprovante na saída.\n"
                 + "QR Code fictício - não escaneável.\n";

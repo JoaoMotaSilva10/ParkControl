@@ -30,6 +30,12 @@ public final class Navegador {
         janela.prepararSaida(placa);
     }
 
+    /** Abre as configurações e recarrega a tela atual, pois os dados podem ter mudado. */
+    public static void abrirConfiguracoes(JFrame atual, Tela tela) {
+        new ConfiguracaoDialog(atual).setVisible(true);
+        abrir(atual, tela);
+    }
+
     public static void sair(JFrame atual) {
         if (Mensagens.confirmar(atual, "Deseja sair do sistema?")) {
             Sistema.autenticacao().sair();

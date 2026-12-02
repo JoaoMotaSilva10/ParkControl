@@ -8,17 +8,19 @@ Sistema desktop em Java Swing para controlar clientes, veículos, vagas, entrada
 
 - **Login** de administrador, com mensagens para campos vazios ou credenciais incorretas.
 - **Dashboard** com vagas, movimento, faturamento simulado, tickets perdidos e gráfico de entradas.
-- **Planta interativa** com 20 vagas em dois corredores.
+- **Planta interativa** com 20 vagas em dois corredores. Em cada vaga, **Ver movimentação** mostra todos os veículos que estacionaram nela, em ordem de chegada, com permanência e valor.
 - **Cadastros** de clientes, veículos e colaboradores, com pesquisa, edição e exclusão.
 - **Movimentações:** entrada com ticket, saída com cálculo do valor e ticket perdido.
 - **Relatórios** por período, histórico de operações e exportação em CSV e TXT.
-- **Configurações** de tarifa e estacionamento alternativo, além de ações de apoio à apresentação.
+- **Configurações**, no menu lateral, de tarifa e estacionamento alternativo, além de ações de apoio à apresentação.
 
 | Planta de vagas | Entrada de veículo |
 |---|---|
 | ![Planta de vagas](docs/vagas.png) | ![Entrada de veículo](docs/entrada.png) |
 | **Clientes e veículos** | **Relatórios** |
 | ![Clientes e veículos](docs/clientes.png) | ![Relatórios](docs/relatorios.png) |
+
+![Movimentação da vaga](docs/movimentacao_vaga.png)
 
 ## Como executar
 
@@ -61,6 +63,7 @@ As janelas chamam os services, que aplicam as regras e usam o repository para gr
 | `LoginWindow` | Autenticação |
 | `MainWindow` | Dashboard |
 | `ParkingWindow` | Planta de vagas |
+| `MovimentacaoVagaDialog` | Movimentação de uma vaga |
 | `ClientsWindow` | Clientes e veículos |
 | `EmployeesWindow` | Colaboradores |
 | `MovementWindow` | Entrada, saída e ticket perdido |
@@ -87,7 +90,7 @@ As janelas chamam os services, que aplicam as regras e usam o repository para gr
 | RN02 | Dados validados antes da entrada | `EstacionamentoService.registrarEntrada` |
 | RN03 | Placa não se duplica nem estaciona duas vezes | `ClienteService.gravarVeiculo` e `EstacionamentoService.verificarPlacaNaoEstacionada` |
 | RN04 | Vaga liberada após a saída | `EstacionamentoService.concluirSaida` |
-| RN05 | Aviso de lotação com estimativa de espera | `EstacionamentoService.montarMensagemLotacao` |
+| RN05 | Aviso de lotação com estacionamento alternativo | `EstacionamentoService.montarMensagemLotacao` |
 | RN06 | Validação de CPF | `ValidacaoService.validarCpf` |
 | RN07 | Validação de placa (antiga e Mercosul) | `ValidacaoService.validarPlaca` |
 | RN08 | Ticket perdido exige placa e CPF do cliente | `EstacionamentoService.registrarTicketPerdido` |
@@ -117,7 +120,7 @@ Todas herdam de `ParkControlException`, que estende `Exception`.
 | Cada hora adicional iniciada | + R$ 5,00 |
 | Ticket perdido | + R$ 30,00 |
 
-Os valores podem ser alterados em **Dashboard > Configurações**.
+Os valores podem ser alterados em **Configurações**, no menu lateral.
 
 ## Dados
 

@@ -113,11 +113,11 @@ public class RoteiroTestes {
     private static void testarEntrada() throws Exception {
         EstacionamentoService servico = Sistema.estacionamento();
         Veiculo veiculo = new Veiculo("xyz 9a87", "Fusca", "Verde", "52998224725");
-        Ticket ticket = servico.registrarEntrada(veiculo, "A01", 60);
+        Ticket ticket = servico.registrarEntrada(veiculo, "A01");
         conferir("CT05 vaga ocupada", !servico.consultarVaga("A01").estaLivre());
         conferir("CT05 ticket gerado", ticket.gerarTexto().contains("XYZ9A87") && ticket.getNumero().startsWith("T"));
         try {
-            servico.registrarEntrada(veiculo, "A03", 0);
+            servico.registrarEntrada(veiculo, "A03");
             conferir("CT06 placa já estacionada", false);
         } catch (VeiculoJaEstacionadoException e) {
             conferir("CT06 placa já estacionada", e.getMovimentacao().getCodigoVaga().equals("A01"));
@@ -126,16 +126,16 @@ public class RoteiroTestes {
         conferir("CT07 dados da vaga ocupada",
                 ocupacao.getNomeCliente().equals("Maria Editada") && ocupacao.getPlaca().equals("XYZ9A87"));
         Veiculo outro = new Veiculo("MNO5678", "Uno", "Vermelho", "52998224725");
-        esperar("RN01 vaga ocupada", VagaIndisponivelException.class, () -> servico.registrarEntrada(outro, "A01", 0));
+        esperar("RN01 vaga ocupada", VagaIndisponivelException.class, () -> servico.registrarEntrada(outro, "A01"));
         conferir("RN01 falha não altera o veículo",
                 !Sistema.clientes().buscarVeiculo("MNO5678").getCpfCliente().equals("52998224725"));
-        esperar("RN01 vaga inexistente", VagaIndisponivelException.class, () -> servico.registrarEntrada(outro, "Z99", 0));
+        esperar("RN01 vaga inexistente", VagaIndisponivelException.class, () -> servico.registrarEntrada(outro, "Z99"));
         esperar("RN02 placa inválida", DadosInvalidosException.class,
-                () -> servico.registrarEntrada(new Veiculo("??", "X", "Y", "52998224725"), "A03", 0));
+                () -> servico.registrarEntrada(new Veiculo("??", "X", "Y", "52998224725"), "A03"));
         esperar("RN02 sem cliente", DadosInvalidosException.class,
-                () -> servico.registrarEntrada(new Veiculo("AAA1111", "X", "Y", null), "A03", 0));
+                () -> servico.registrarEntrada(new Veiculo("AAA1111", "X", "Y", null), "A03"));
         esperar("RN02 sem modelo", DadosInvalidosException.class,
-                () -> servico.registrarEntrada(new Veiculo("AAA1111", "", "Y", "52998224725"), "A03", 0));
+                () -> servico.registrarEntrada(new Veiculo("AAA1111", "", "Y", "52998224725"), "A03"));
         esperar("RN09 cliente em uso", RegistroEmUsoException.class, () -> Sistema.clientes().excluirCliente("52998224725"));
         esperar("RN09 veículo em uso", RegistroEmUsoException.class, () -> Sistema.clientes().excluirVeiculo("XYZ9A87"));
     }
@@ -146,6 +146,14 @@ public class RoteiroTestes {
         Recibo recibo = servico.registrarSaida("xyz-9a87", saida);
         conferir("CT08 valor de 130 min", recibo.getTotal().toPlainString().equals("20.00"));
         conferir("CT08 vaga liberada", servico.consultarVaga("A01").estaLivre());
+        java.util.List<Movimentacao> daVaga = servico.listarMovimentacoesDaVaga("A01");
+        boolean emOrdem = true;
+        for (int i = 1; i < daVaga.size(); i++) {
+            emOrdem &= !daVaga.get(i).getEntrada().isBefore(daVaga.get(i - 1).getEntrada());
+        }
+        conferir("Movimentação da vaga em ordem de chegada", daVaga.size() >= 2 && emOrdem
+                && daVaga.get(daVaga.size() - 1).getPlaca().equals("XYZ9A87")
+                && EstacionamentoService.minutosDePermanencia(daVaga.get(daVaga.size() - 1)) == 130);
         esperar("CT08 saída repetida", MovimentacaoNaoEncontradaException.class,
                 () -> servico.registrarSaida("XYZ9A87", saida));
         esperar("CT08 ticket encerrado", MovimentacaoNaoEncontradaException.class,
@@ -205,17 +213,24 @@ public class RoteiroTestes {
         Sistema.demonstracao().lotarEstacionamento();
         conferir("CT09 sem vagas", Sistema.estacionamento().listarVagasLivres().isEmpty());
         try {
-            Sistema.estacionamento().registrarEntrada(new Veiculo("MNO5678", "Uno", "Vermelho", "52998224725"), null, 0);
+            Sistema.estacionamento().registrarEntrada(new Veiculo("MNO5678", "Uno", "Vermelho", "52998224725"), null);
             conferir("CT09 lotação bloqueia", false);
         } catch (EstacionamentoLotadoException e) {
-            conferir("CT09 lotação bloqueia", e.getMessage().matches("(?s).*\\d vagas? em aproximadamente .*"));
+            conferir("CT09 lotação bloqueia", e.getMessage().startsWith("Estacionamento cheio"));
             conferir("CT09 alternativa", e.getMessage().contains("Estacionamento Modelo"));
         }
-        conferir("RN05 sem previsão futura", Sistema.estacionamento()
-                .estimarDisponibilidade(LocalDateTime.now().plusDays(2)).contains("qualquer momento"));
     }
 
     private static void testarArquivos(Path pasta) throws Exception {
+        Path movimentacoes = pasta.resolve("movimentacoes.csv");
+        String linhaAntiga = "T20260101-9999;AAA1A11;Gol;52998224725;Maria;A01;2026-01-01T10:00;2026-01-01T11:00;"
+                + "2026-01-01T10:30;10.00;false";
+        Files.write(movimentacoes, (new String(Files.readAllBytes(movimentacoes), StandardCharsets.UTF_8) + linhaAntiga
+                + "\n").getBytes(StandardCharsets.UTF_8));
+        Sistema.iniciar();
+        conferir("Arquivo da versão anterior", Sistema.relatorios()
+                .listarMovimentacoes(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 1)).get(0).getSaida()
+                .equals(LocalDateTime.of(2026, 1, 1, 10, 30)));
         Path clientes = pasta.resolve("clientes.csv");
         Files.delete(pasta.resolve("configuracao.csv"));
         Sistema.iniciar();

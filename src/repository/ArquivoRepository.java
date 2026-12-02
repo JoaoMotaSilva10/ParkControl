@@ -41,6 +41,9 @@ public class ArquivoRepository {
     private static final String[] ARQUIVOS = { CLIENTES, VEICULOS, COLABORADORES, VAGAS, MOVIMENTACOES, HISTORICO,
             CONFIGURACAO };
 
+    /** Indica que a própria leitura confere a quantidade de campos. */
+    private static final int SEM_VERIFICAR = -1;
+
     private final Path pasta;
     private final List<String> avisos = new ArrayList<>();
     private BaseDados dados;
@@ -199,10 +202,10 @@ public class ArquivoRepository {
 
     private List<String> linhasMovimentacoes(BaseDados base) {
         List<String> linhas = iniciar(
-                "ticket;placa;modelo;cpf_cliente;nome_cliente;vaga;entrada;previsao;saida;valor;ticket_perdido");
+                "ticket;placa;modelo;cpf_cliente;nome_cliente;vaga;entrada;saida;valor;ticket_perdido");
         for (Movimentacao m : base.getMovimentacoes().values()) {
             linhas.add(Csv.montarLinha(m.getNumeroTicket(), m.getPlaca(), m.getModelo(), m.getCpfCliente(),
-                    m.getNomeCliente(), m.getCodigoVaga(), m.getEntrada(), m.getPrevisaoSaida(), m.getSaida(),
+                    m.getNomeCliente(), m.getCodigoVaga(), m.getEntrada(), m.getSaida(),
                     m.getValor(), m.isTicketPerdido()));
         }
         return linhas;
@@ -256,10 +259,24 @@ public class ArquivoRepository {
     }
 
     private void lerMovimentacoes(BaseDados base) throws ArquivoDadosException {
-        lerArquivo(MOVIMENTACOES, 11, c -> base.getMovimentacoes().put(c.get(0),
-                new Movimentacao(c.get(0), c.get(1), c.get(2), c.get(3), c.get(4), c.get(5),
-                        LocalDateTime.parse(c.get(6)), lerDataOpcional(c.get(7)), lerDataOpcional(c.get(8)),
-                        c.get(9).isEmpty() ? null : new BigDecimal(c.get(9)), Boolean.parseBoolean(c.get(10)))));
+        lerArquivo(MOVIMENTACOES, SEM_VERIFICAR, campos -> {
+            List<String> c = removerPrevisaoAntiga(campos);
+            base.getMovimentacoes().put(c.get(0), new Movimentacao(c.get(0), c.get(1), c.get(2), c.get(3), c.get(4),
+                    c.get(5), LocalDateTime.parse(c.get(6)), lerDataOpcional(c.get(7)),
+                    c.get(8).isEmpty() ? null : new BigDecimal(c.get(8)), Boolean.parseBoolean(c.get(9))));
+        });
+    }
+
+    /** Arquivos de versões anteriores tinham a coluna "previsao" (posição 7), que deixou de existir. */
+    private List<String> removerPrevisaoAntiga(List<String> campos) {
+        List<String> c = new ArrayList<>(campos);
+        if (c.size() == 11) {
+            c.remove(7);
+        }
+        if (c.size() != 10) {
+            throw new IllegalArgumentException("Quantidade de campos incorreta");
+        }
+        return c;
     }
 
     private void lerHistorico(BaseDados base) throws ArquivoDadosException {
@@ -314,7 +331,7 @@ public class ArquivoRepository {
             }
             List<String> campos = Csv.separarCampos(linhas.get(i));
             try {
-                if (campos.size() != quantidadeCampos) {
+                if (quantidadeCampos != SEM_VERIFICAR && campos.size() != quantidadeCampos) {
                     throw new IllegalArgumentException("Quantidade de campos incorreta");
                 }
                 leitor.ler(campos);

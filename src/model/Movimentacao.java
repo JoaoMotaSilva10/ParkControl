@@ -16,13 +16,12 @@ public class Movimentacao {
     private final String nomeCliente;
     private final String codigoVaga;
     private final LocalDateTime entrada;
-    private final LocalDateTime previsaoSaida;
     private final LocalDateTime saida;
     private final BigDecimal valor;
     private final boolean ticketPerdido;
 
     public Movimentacao(String numeroTicket, String placa, String modelo, String cpfCliente, String nomeCliente,
-            String codigoVaga, LocalDateTime entrada, LocalDateTime previsaoSaida, LocalDateTime saida,
+            String codigoVaga, LocalDateTime entrada, LocalDateTime saida,
             BigDecimal valor, boolean ticketPerdido) {
         this.numeroTicket = numeroTicket;
         this.placa = placa;
@@ -31,7 +30,6 @@ public class Movimentacao {
         this.nomeCliente = nomeCliente;
         this.codigoVaga = codigoVaga;
         this.entrada = entrada;
-        this.previsaoSaida = previsaoSaida;
         this.saida = saida;
         this.valor = valor;
         this.ticketPerdido = ticketPerdido;
@@ -40,13 +38,13 @@ public class Movimentacao {
     /** Cria uma cópia encerrada da movimentação. */
     public Movimentacao encerrar(LocalDateTime momento, BigDecimal valorPago, boolean perdeuTicket) {
         return new Movimentacao(numeroTicket, placa, modelo, cpfCliente, nomeCliente, codigoVaga, entrada,
-                previsaoSaida, momento, valorPago, perdeuTicket);
+                momento, valorPago, perdeuTicket);
     }
 
     /** Cria uma cópia com o nome do cliente e o modelo atualizados. */
     public Movimentacao comCadastro(String novoNome, String novoModelo) {
         return new Movimentacao(numeroTicket, placa, novoModelo, cpfCliente, novoNome, codigoVaga, entrada,
-                previsaoSaida, saida, valor, ticketPerdido);
+                saida, valor, ticketPerdido);
     }
 
     public boolean estaAtiva() {
@@ -79,11 +77,6 @@ public class Movimentacao {
 
     public LocalDateTime getEntrada() {
         return entrada;
-    }
-
-    /** Pode ser nula quando o cliente não informou previsão. */
-    public LocalDateTime getPrevisaoSaida() {
-        return previsaoSaida;
     }
 
     /** Nula enquanto o veículo estiver estacionado. */

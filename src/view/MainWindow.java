@@ -15,7 +15,6 @@ import model.RegistroHistorico;
 import model.ResumoPeriodo;
 import service.Sistema;
 import util.Formatador;
-import view.componentes.BotaoPadrao;
 import view.componentes.CartaoIndicador;
 import view.componentes.Estrutura;
 import view.componentes.GraficoBarras;
@@ -80,7 +79,7 @@ public class MainWindow {
         JPanel inferior = new JPanel(new GridLayout(1, 2, 16, 0));
         inferior.setOpaque(false);
         inferior.add(criarPainelAtividades());
-        inferior.add(criarPainelLateral());
+        inferior.add(criarPainelGrafico());
         conteudo.add(inferior, BorderLayout.CENTER);
     }
 
@@ -134,38 +133,12 @@ public class MainWindow {
         return painel;
     }
 
-    private JPanel criarPainelLateral() {
+    private JPanel criarPainelGrafico() {
         PainelCartao painelGrafico = new PainelCartao(new BorderLayout(0, 8));
         painelGrafico.add(Tema.titulo("Entradas nos últimos 7 dias", 15), BorderLayout.NORTH);
         grafico = new GraficoBarras();
         painelGrafico.add(grafico, BorderLayout.CENTER);
-
-        PainelCartao painelAtalhos = new PainelCartao(new BorderLayout(0, 10));
-        painelAtalhos.add(Tema.titulo("Atalhos", 15), BorderLayout.NORTH);
-        JPanel botoes = new JPanel(new GridLayout(2, 3, 8, 8));
-        botoes.setOpaque(false);
-        for (Tela tela : Tela.values()) {
-            if (tela != Tela.DASHBOARD) {
-                BotaoPadrao botao = new BotaoPadrao(tela.getTitulo(), BotaoPadrao.Estilo.PRIMARIO);
-                botao.addActionListener(e -> Navegador.abrir(frame, tela));
-                botoes.add(botao);
-            }
-        }
-        BotaoPadrao btnConfiguracoes = new BotaoPadrao("Configurações", BotaoPadrao.Estilo.NEUTRO);
-        btnConfiguracoes.addActionListener(e -> abrirConfiguracoes());
-        botoes.add(btnConfiguracoes);
-        painelAtalhos.add(botoes, BorderLayout.CENTER);
-
-        JPanel lateral = new JPanel(new BorderLayout(0, 16));
-        lateral.setOpaque(false);
-        lateral.add(painelGrafico, BorderLayout.CENTER);
-        lateral.add(painelAtalhos, BorderLayout.SOUTH);
-        return lateral;
-    }
-
-    private void abrirConfiguracoes() {
-        new ConfiguracaoDialog(frame).setVisible(true);
-        atualizarDados();
+        return painelGrafico;
     }
 
     private void atualizarDados() {
