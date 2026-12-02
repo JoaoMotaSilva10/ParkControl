@@ -221,9 +221,9 @@ public class ArquivoRepository {
 
     private List<String> linhasConfiguracao(BaseDados base) {
         Configuracao c = base.getConfiguracao();
-        List<String> linhas = iniciar("nome;primeira_hora;hora_adicional;tolerancia_min;taxa_perda;alternativa");
+        List<String> linhas = iniciar("nome;primeira_hora;hora_adicional;tolerancia_min;taxa_perda");
         linhas.add(Csv.montarLinha(c.getNomeEstacionamento(), c.getValorPrimeiraHora(), c.getValorHoraAdicional(),
-                c.getToleranciaMinutos(), c.getTaxaTicketPerdido(), c.getEstacionamentoAlternativo()));
+                c.getToleranciaMinutos(), c.getTaxaTicketPerdido()));
         return linhas;
     }
 
@@ -285,8 +285,14 @@ public class ArquivoRepository {
     }
 
     private void lerConfiguracao(BaseDados base) throws ArquivoDadosException {
-        lerArquivo(CONFIGURACAO, 6, c -> base.setConfiguracao(new Configuracao(c.get(0), new BigDecimal(c.get(1)),
-                new BigDecimal(c.get(2)), Integer.parseInt(c.get(3)), new BigDecimal(c.get(4)), c.get(5))));
+        // Versões anteriores tinham uma sexta coluna (estacionamento alternativo), que é ignorada.
+        lerArquivo(CONFIGURACAO, SEM_VERIFICAR, c -> {
+            if (c.size() != 5 && c.size() != 6) {
+                throw new IllegalArgumentException("Quantidade de campos incorreta");
+            }
+            base.setConfiguracao(new Configuracao(c.get(0), new BigDecimal(c.get(1)), new BigDecimal(c.get(2)),
+                    Integer.parseInt(c.get(3)), new BigDecimal(c.get(4))));
+        });
     }
 
     private LocalDateTime lerDataOpcional(String texto) {

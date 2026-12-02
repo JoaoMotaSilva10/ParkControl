@@ -21,7 +21,7 @@ import view.componentes.Formulario;
 import view.componentes.Mensagens;
 import view.componentes.Tema;
 
-/** Tarifas, estacionamento alternativo e ações de demonstração. */
+/** Tarifas e ações de demonstração. */
 public class ConfiguracaoDialog extends JDialog {
 
     private static final long serialVersionUID = 1L;
@@ -31,7 +31,6 @@ public class ConfiguracaoDialog extends JDialog {
     private JTextField txtHoraAdicional;
     private JTextField txtTolerancia;
     private JTextField txtTaxaPerda;
-    private JTextField txtAlternativa;
 
     public ConfiguracaoDialog(JFrame pai) {
         super(pai, "Configurações", true);
@@ -50,7 +49,6 @@ public class ConfiguracaoDialog extends JDialog {
         txtHoraAdicional = Tema.campo(10);
         txtTolerancia = Tema.campo(10);
         txtTaxaPerda = Tema.campo(10);
-        txtAlternativa = Tema.campo(34);
 
         Formulario formulario = new Formulario();
         formulario.adicionarCampo("Nome do estacionamento", txtNome);
@@ -58,7 +56,6 @@ public class ConfiguracaoDialog extends JDialog {
         formulario.adicionarCampo("Valor da hora adicional (R$)", txtHoraAdicional);
         formulario.adicionarCampo("Tolerância sem cobrança (minutos)", txtTolerancia);
         formulario.adicionarCampo("Taxa de ticket perdido (R$)", txtTaxaPerda);
-        formulario.adicionarCampo("Estacionamento alternativo (nome e endereço fictícios)", txtAlternativa);
 
         BotaoPadrao btnSalvar = new BotaoPadrao("Salvar configurações", BotaoPadrao.Estilo.SUCESSO);
         btnSalvar.addActionListener(e -> salvar());
@@ -88,15 +85,13 @@ public class ConfiguracaoDialog extends JDialog {
         txtHoraAdicional.setText(formatar(c.getValorHoraAdicional()));
         txtTolerancia.setText(String.valueOf(c.getToleranciaMinutos()));
         txtTaxaPerda.setText(formatar(c.getTaxaTicketPerdido()));
-        txtAlternativa.setText(c.getEstacionamentoAlternativo());
     }
 
     private void salvar() {
         try {
             Sistema.estacionamento().salvarConfiguracao(new Configuracao(txtNome.getText().trim(),
                     lerValor(txtPrimeiraHora, "primeira hora"), lerValor(txtHoraAdicional, "hora adicional"),
-                    lerTolerancia(), lerValor(txtTaxaPerda, "taxa de ticket perdido"),
-                    txtAlternativa.getText().trim()));
+                    lerTolerancia(), lerValor(txtTaxaPerda, "taxa de ticket perdido")));
             Mensagens.sucesso(this, "Configurações salvas.");
         } catch (DadosInvalidosException e) {
             Mensagens.aviso(this, e.getMessage());

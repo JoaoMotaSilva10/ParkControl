@@ -58,11 +58,11 @@ public class EstacionamentoService {
         return repositorio.getDados().getVagas().get(codigo);
     }
 
-    /** Primeira vaga livre. RN05: avisa quando o estacionamento está lotado. */
+    /** Primeira vaga livre. RN05: com o estacionamento lotado, a entrada é bloqueada. */
     public Vaga buscarVagaDisponivel() throws EstacionamentoLotadoException {
         List<Vaga> livres = listarVagasLivres();
         if (livres.isEmpty()) {
-            throw new EstacionamentoLotadoException(montarMensagemLotacao());
+            throw new EstacionamentoLotadoException("Estacionamento cheio: não há vagas livres.");
         }
         return livres.get(0);
     }
@@ -235,17 +235,6 @@ public class EstacionamentoService {
     public static long minutosDePermanencia(Movimentacao m) {
         LocalDateTime fim = m.estaAtiva() ? agora() : m.getSaida();
         return Math.max(0, Duration.between(m.getEntrada(), fim).toMinutes());
-    }
-
-    // ----------------------------------------------------------- lotação RN05
-
-    public String montarMensagemLotacao() {
-        StringBuilder mensagem = new StringBuilder("Estacionamento cheio: não há vagas livres.");
-        String alternativa = getConfiguracao().getEstacionamentoAlternativo();
-        if (!alternativa.isEmpty()) {
-            mensagem.append("\nAlternativa próxima: ").append(alternativa);
-        }
-        return mensagem.toString();
     }
 
     // ----------------------------------------------------------- configuração

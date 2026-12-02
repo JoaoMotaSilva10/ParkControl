@@ -12,7 +12,7 @@ Sistema desktop em Java Swing para controlar clientes, veículos, vagas, entrada
 - **Cadastros** de clientes, veículos e colaboradores, com pesquisa, edição e exclusão.
 - **Movimentações:** entrada com ticket, saída com cálculo do valor e ticket perdido.
 - **Relatórios** por período, histórico de operações e exportação em CSV e TXT.
-- **Configurações**, no menu lateral, de tarifa e estacionamento alternativo, além de ações de apoio à apresentação.
+- **Configurações**, no menu lateral, de tarifa, além de ações de apoio à apresentação.
 
 | Planta de vagas | Entrada de veículo |
 |---|---|
@@ -90,7 +90,7 @@ As janelas chamam os services, que aplicam as regras e usam o repository para gr
 | RN02 | Dados validados antes da entrada | `EstacionamentoService.registrarEntrada` |
 | RN03 | Placa não se duplica nem estaciona duas vezes | `ClienteService.gravarVeiculo` e `EstacionamentoService.verificarPlacaNaoEstacionada` |
 | RN04 | Vaga liberada após a saída | `EstacionamentoService.concluirSaida` |
-| RN05 | Aviso de lotação com estacionamento alternativo | `EstacionamentoService.montarMensagemLotacao` |
+| RN05 | Estacionamento lotado bloqueia novas entradas | `EstacionamentoService.buscarVagaDisponivel` |
 | RN06 | Validação de CPF | `ValidacaoService.validarCpf` |
 | RN07 | Validação de placa (antiga e Mercosul) | `ValidacaoService.validarPlaca` |
 | RN08 | Ticket perdido exige placa e CPF do cliente | `EstacionamentoService.registrarTicketPerdido` |

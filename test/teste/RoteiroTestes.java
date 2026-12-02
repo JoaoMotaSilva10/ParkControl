@@ -217,7 +217,6 @@ public class RoteiroTestes {
             conferir("CT09 lotação bloqueia", false);
         } catch (EstacionamentoLotadoException e) {
             conferir("CT09 lotação bloqueia", e.getMessage().startsWith("Estacionamento cheio"));
-            conferir("CT09 alternativa", e.getMessage().contains("Estacionamento Modelo"));
         }
     }
 
@@ -231,6 +230,11 @@ public class RoteiroTestes {
         conferir("Arquivo da versão anterior", Sistema.relatorios()
                 .listarMovimentacoes(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 1)).get(0).getSaida()
                 .equals(LocalDateTime.of(2026, 1, 1, 10, 30)));
+        Files.write(pasta.resolve("configuracao.csv"), ("nome;primeira_hora;hora_adicional;tolerancia_min;taxa_perda;"
+                + "alternativa\nTeste;12.00;5.00;10;30.00;Outro\n").getBytes(StandardCharsets.UTF_8));
+        Sistema.iniciar();
+        conferir("Configuração da versão anterior", Sistema.getAvisos().isEmpty()
+                && Sistema.estacionamento().getConfiguracao().getValorPrimeiraHora().toPlainString().equals("12.00"));
         Path clientes = pasta.resolve("clientes.csv");
         Files.delete(pasta.resolve("configuracao.csv"));
         Sistema.iniciar();
