@@ -2,9 +2,9 @@ package view;
 
 import javax.swing.JFrame;
 
-import service.Sistema;
+import servico.Sistema;
 import view.componentes.Mensagens;
-import view.componentes.Tela;
+import view.componentes.ItemTela;
 
 /** Troca de janelas. Cada tela é recriada ao abrir, sempre com dados atualizados. */
 public final class Navegador {
@@ -12,53 +12,51 @@ public final class Navegador {
     private Navegador() {
     }
 
-    public static void abrir(JFrame atual, Tela tela) {
-        trocar(atual, criarFrame(tela));
+    public static void abrir(JFrame atual, ItemTela tela) {
+        trocar(atual, criarJanela(tela));
     }
 
     /** Abre a tela de movimentações pronta para registrar entrada na vaga. */
     public static void abrirEntrada(JFrame atual, String codigoVaga) {
-        MovementWindow janela = new MovementWindow();
+        TelaMovimentacoes janela = new TelaMovimentacoes();
         janela.prepararEntrada(codigoVaga);
-        trocar(atual, janela.getFrame());
+        trocar(atual, janela.getJanela());
     }
 
     /** Abre a tela de movimentações com a ocupação do veículo já localizada. */
     public static void abrirSaida(JFrame atual, String placa) {
-        MovementWindow janela = new MovementWindow();
-        trocar(atual, janela.getFrame());
+        TelaMovimentacoes janela = new TelaMovimentacoes();
+        trocar(atual, janela.getJanela());
         janela.prepararSaida(placa);
     }
 
     /** Abre as configurações e recarrega a tela atual, pois os dados podem ter mudado. */
-    public static void abrirConfiguracoes(JFrame atual, Tela tela) {
-        new ConfiguracaoDialog(atual).setVisible(true);
+    public static void abrirConfiguracoes(JFrame atual, ItemTela tela) {
+        new DialogoConfiguracoes(atual).setVisible(true);
         abrir(atual, tela);
     }
 
     public static void sair(JFrame atual) {
         if (Mensagens.confirmar(atual, "Deseja sair do sistema?")) {
             Sistema.autenticacao().sair();
-            LoginWindow login = new LoginWindow();
-            login.getFrame().setVisible(true);
+            TelaLogin login = new TelaLogin();
+            login.getJanela().setVisible(true);
             atual.dispose();
         }
     }
 
-    private static JFrame criarFrame(Tela tela) {
+    private static JFrame criarJanela(ItemTela tela) {
         switch (tela) {
         case VAGAS:
-            return new ParkingWindow().getFrame();
+            return new TelaVagas().getJanela();
         case MOVIMENTACOES:
-            return new MovementWindow().getFrame();
+            return new TelaMovimentacoes().getJanela();
         case CLIENTES:
-            return new ClientsWindow().getFrame();
-        case COLABORADORES:
-            return new EmployeesWindow().getFrame();
+            return new TelaClientes().getJanela();
         case RELATORIOS:
-            return new ReportsWindow().getFrame();
+            return new TelaRelatorios().getJanela();
         default:
-            return new MainWindow().getFrame();
+            return new TelaPrincipal().getJanela();
         }
     }
 

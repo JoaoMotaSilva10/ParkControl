@@ -3,25 +3,24 @@ package view.componentes;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
-import java.awt.Graphics;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 
-/** Cartão com um título e um valor em destaque. */
+/** Cartão com um título e um valor em destaque. A faixa colorida à esquerda indica o tipo de informação. */
 public class CartaoIndicador extends PainelCartao {
 
     private static final long serialVersionUID = 1L;
 
     private final JLabel lblValor = Tema.titulo("-", 24);
-    private final Color corDestaque;
 
     public CartaoIndicador(String titulo, Color corDestaque) {
         super(new BorderLayout(0, 4));
-        this.corDestaque = corDestaque;
-        setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 12));
+        setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Tema.BORDA),
+                BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 6, 0, 0, corDestaque),
+                        BorderFactory.createEmptyBorder(13, 14, 13, 12))));
         add(Tema.rotulo(titulo), BorderLayout.NORTH);
         add(lblValor, BorderLayout.CENTER);
     }
@@ -40,12 +39,5 @@ public class CartaoIndicador extends PainelCartao {
                 acao.run();
             }
         });
-    }
-
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        g.setColor(corDestaque);
-        g.fillRect(8, 16, 5, getHeight() - 32);
     }
 }

@@ -14,12 +14,12 @@ public final class Estrutura {
     }
 
     /** Configura a janela e devolve o painel onde a tela coloca seu conteúdo. */
-    public static JPanel montar(JFrame frame, Tela tela, String subtitulo) {
-        frame.setTitle("ParkControl - " + tela.getTitulo());
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(1240, 760);
-        frame.setMinimumSize(new Dimension(1100, 680));
-        frame.setLocationRelativeTo(null);
+    public static JPanel montar(JFrame janela, ItemTela tela, String subtitulo) {
+        janela.setTitle("ParkControl - " + tela.getTitulo());
+        janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        janela.setSize(1240, 760);
+        janela.setMinimumSize(new Dimension(1100, 680));
+        janela.setLocationRelativeTo(null);
 
         JPanel cabecalho = new JPanel(new BorderLayout());
         cabecalho.setOpaque(false);
@@ -36,9 +36,9 @@ public final class Estrutura {
         principal.add(conteudo, BorderLayout.CENTER);
 
         JPanel raiz = new JPanel(new BorderLayout());
-        raiz.add(new MenuLateral(frame, tela), BorderLayout.WEST);
+        raiz.add(new MenuLateral(janela, tela), BorderLayout.WEST);
         raiz.add(principal, BorderLayout.CENTER);
-        frame.setContentPane(raiz);
+        janela.setContentPane(raiz);
         return conteudo;
     }
 }

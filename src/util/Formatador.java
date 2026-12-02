@@ -46,16 +46,27 @@ public final class Formatador {
     }
 
     public static String cpf(String cpf) {
-        if (cpf == null || !cpf.matches("\\d{11}")) {
+        if (cpf == null || cpf.length() != 11 || !somenteDigitos(cpf)) {
             return cpf;
         }
-        return cpf.replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
+        return cpf.substring(0, 3) + "." + cpf.substring(3, 6) + "." + cpf.substring(6, 9) + "-" + cpf.substring(9);
     }
 
     public static String telefone(String telefone) {
-        if (telefone == null || !telefone.matches("\\d{10,11}")) {
+        if (telefone == null || (telefone.length() != 10 && telefone.length() != 11) || !somenteDigitos(telefone)) {
             return telefone;
         }
-        return telefone.replaceAll("^(\\d{2})(\\d{4,5})(\\d{4})$", "($1) $2-$3");
+        int fim = telefone.length();
+        return "(" + telefone.substring(0, 2) + ") " + telefone.substring(2, fim - 4) + "-"
+                + telefone.substring(fim - 4);
+    }
+
+    private static boolean somenteDigitos(String texto) {
+        for (int i = 0; i < texto.length(); i++) {
+            if (texto.charAt(i) < '0' || texto.charAt(i) > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 }

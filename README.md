@@ -2,16 +2,16 @@
 
 Sistema desktop em Java Swing para controlar clientes, veículos, vagas, entradas e saídas de um estacionamento.
 
-![Dashboard](docs/dashboard.png)
+![Painel](docs/dashboard.png)
 
 ## Funcionalidades
 
 - **Login** de administrador, com mensagens para campos vazios ou credenciais incorretas.
-- **Dashboard** com vagas, movimento, faturamento simulado, tickets perdidos e gráfico de entradas.
+- **Painel** com vagas, movimento, faturamento simulado, tickets perdidos e gráfico de entradas.
 - **Planta interativa** com 20 vagas em dois corredores. Em cada vaga, **Ver movimentação** mostra todos os veículos que estacionaram nela, em ordem de chegada, com permanência e valor.
-- **Cadastros** de clientes, veículos e colaboradores, com pesquisa, edição e exclusão.
+- **Cadastros** de clientes e veículos, com pesquisa, edição e exclusão.
 - **Movimentações:** entrada com ticket, saída com cálculo do valor e ticket perdido.
-- **Relatórios** por período, histórico de operações e exportação em CSV e TXT.
+- **Relatórios** por período e histórico de operações.
 - **Configurações**, no menu lateral, de tarifa, além de ações de apoio à apresentação.
 
 | Planta de vagas | Entrada de veículo |
@@ -28,14 +28,14 @@ Requisitos: Java 8 ou superior e Eclipse. Não há bibliotecas externas.
 
 1. No Eclipse, use **File > Import > General > Existing Projects into Workspace**.
 2. Escolha a pasta do projeto, ou **Select archive file** para importar o ZIP, e conclua.
-3. Abra `src/view/LoginWindow.java` e use **Run As > Java Application**.
+3. Abra `src/view/TelaLogin.java` e use **Run As > Java Application**.
 4. Entre com as credenciais de demonstração:
 
 | Usuário | Senha |
 |---|---|
 | `admin` | `admin` |
 
-Na primeira execução, o sistema cria dados fictícios na pasta `dados/`.
+Ao abrir, o sistema carrega dados fictícios de demonstração. Os dados ficam só em memória enquanto o programa está aberto; cada nova execução começa de novo com a demonstração.
 
 ## Organização do código
 
@@ -44,40 +44,40 @@ ParkControl/
 ├── src/
 │   ├── view/              Janelas (Application Window) e diálogos
 │   │   └── componentes/   Botões, tabelas, menu e aparência
-│   ├── service/           Regras de negócio e validações
-│   ├── repository/        Leitura e gravação dos arquivos CSV
-│   ├── model/             Classes de dados
-│   ├── exception/         Exceções do sistema
+│   ├── servico/           Regras de negócio e validações
+│   ├── repositorio/       Dados em memória (Maps e Lists) e dados de demonstração
+│   ├── modelo/            Classes de dados
+│   ├── excecao/           Exceções do sistema
 │   └── util/              Formatação de valores
 ├── test/teste/            Roteiro de testes
-├── docs/                  Imagens deste README
-└── dados/                 Arquivos CSV, criados na primeira execução
+└── docs/                  Imagens deste README
 ```
 
-As janelas chamam os services, que aplicam as regras e usam o repository para gravar. Cada operação trabalha em uma cópia dos dados, que só substitui a atual depois de salva.
+As janelas chamam os serviços, que aplicam as regras e alteram os dados guardados na `BaseDados` (em memória).
 
 ### Janelas
 
 | Classe | Função |
 |---|---|
-| `LoginWindow` | Autenticação |
-| `MainWindow` | Dashboard |
-| `ParkingWindow` | Planta de vagas |
-| `MovimentacaoVagaDialog` | Movimentação de uma vaga |
-| `ClientsWindow` | Clientes e veículos |
-| `EmployeesWindow` | Colaboradores |
-| `MovementWindow` | Entrada, saída e ticket perdido |
-| `ReportsWindow` | Relatórios e histórico |
+| `TelaLogin` | Autenticação |
+| `TelaPrincipal` | Painel com os indicadores do dia |
+| `TelaVagas` | Planta de vagas |
+| `DialogoMovimentacaoVaga` | Movimentação de uma vaga |
+| `TelaClientes` | Clientes e veículos |
+| `TelaMovimentacoes` | Entrada, saída e ticket perdido |
+| `TelaRelatorios` | Relatórios e histórico |
+| `DialogoComprovante` | Ticket de entrada e recibo de saída |
+| `DialogoConfiguracoes` | Tarifas e ações de apoio à apresentação |
 
 ## Requisitos
 
 | Código | Requisito |
 |---|---|
 | RF01 | Autenticação de administrador |
-| RF02 | Gerenciamento de clientes, colaboradores e veículos |
+| RF02 | Gerenciamento de clientes e veículos |
 | RF03 | Controle visual e gerenciamento das vagas |
 | RF04 | Registro de entrada, saída e emissão de ticket |
-| RF05 | Dashboard, histórico e relatórios |
+| RF05 | Painel, histórico e relatórios |
 | RNF01 | Java Swing, Eclipse e package `view` com Application Window |
 | RNF02 | Usabilidade e apresentação visual consistentes |
 | RNF03 | Confiabilidade, validações e código organizado |
@@ -86,30 +86,29 @@ As janelas chamam os services, que aplicam as regras e usam o repository para gr
 
 | Regra | Descrição | Onde está |
 |---|---|---|
-| RN01 | Vaga ocupada não recebe outro veículo | `EstacionamentoService.exigirVagaLivre` |
-| RN02 | Dados validados antes da entrada | `EstacionamentoService.registrarEntrada` |
-| RN03 | Placa não se duplica nem estaciona duas vezes | `ClienteService.gravarVeiculo` e `EstacionamentoService.verificarPlacaNaoEstacionada` |
-| RN04 | Vaga liberada após a saída | `EstacionamentoService.concluirSaida` |
-| RN05 | Estacionamento lotado bloqueia novas entradas | `EstacionamentoService.buscarVagaDisponivel` |
-| RN06 | Validação de CPF | `ValidacaoService.validarCpf` |
-| RN07 | Validação de placa (antiga e Mercosul) | `ValidacaoService.validarPlaca` |
-| RN08 | Ticket perdido exige placa e CPF do cliente | `EstacionamentoService.registrarTicketPerdido` |
-| RN09 | Registro em uso não é excluído | `ClienteService.excluirCliente` e `ClienteService.excluirVeiculo` |
+| RN01 | Vaga ocupada não recebe outro veículo | `ServicoEstacionamento.exigirVagaLivre` |
+| RN02 | Dados validados antes da entrada | `ServicoEstacionamento.registrarEntrada` |
+| RN03 | Placa não se duplica nem estaciona duas vezes | `ServicoCliente.gravarVeiculo` e `ServicoEstacionamento.verificarPlacaNaoEstacionada` |
+| RN04 | Vaga liberada após a saída | `ServicoEstacionamento.concluirSaida` |
+| RN05 | Estacionamento lotado bloqueia novas entradas | `ServicoEstacionamento.buscarVagaDisponivel` |
+| RN06 | Validação de CPF | `ServicoValidacao.validarCpf` |
+| RN07 | Validação de placa (antiga e Mercosul) | `ServicoValidacao.validarPlaca` |
+| RN08 | Ticket perdido exige placa e CPF do cliente | `ServicoEstacionamento.registrarTicketPerdido` |
+| RN09 | Registro em uso não é excluído | `ServicoCliente.excluirCliente` e `ServicoCliente.excluirVeiculo` |
 | RN10 | Operações registradas no histórico | `BaseDados.registrarHistorico` |
 
 ## Exceções
 
-Todas herdam de `ParkControlException`, que estende `Exception`.
+Todas herdam de `ExcecaoParkControl`, que estende `Exception`.
 
 | Exceção | Quando ocorre |
 |---|---|
-| `DadosInvalidosException` | CPF, placa ou campo obrigatório inválido |
-| `VagaIndisponivelException` | Vaga ocupada ou inexistente |
-| `EstacionamentoLotadoException` | Nenhuma vaga livre (estende `VagaIndisponivelException`) |
-| `VeiculoJaEstacionadoException` | Placa com movimentação ativa |
-| `MovimentacaoNaoEncontradaException` | Placa ou ticket sem movimentação ativa |
-| `RegistroEmUsoException` | Alteração ou exclusão de registro com movimentação ativa |
-| `ArquivoDadosException` | Falha ao ler ou gravar arquivos |
+| `ExcecaoDadosInvalidos` | CPF, placa ou campo obrigatório inválido |
+| `ExcecaoVagaIndisponivel` | Vaga ocupada ou inexistente |
+| `ExcecaoEstacionamentoLotado` | Nenhuma vaga livre (estende `ExcecaoVagaIndisponivel`) |
+| `ExcecaoVeiculoJaEstacionado` | Placa com movimentação ativa |
+| `ExcecaoMovimentacaoNaoEncontrada` | Placa ou ticket sem movimentação ativa |
+| `ExcecaoRegistroEmUso` | Alteração ou exclusão de registro com movimentação ativa |
 
 ## Tarifa simulada
 
@@ -124,8 +123,7 @@ Os valores podem ser alterados em **Configurações**, no menu lateral.
 
 ## Dados
 
-Os registros ficam em arquivos CSV (UTF-8, separados por `;`) na pasta `dados/`: clientes, veículos, colaboradores, vagas, movimentações, histórico e configuração.
+Os registros ficam em memória, em `Map`s e `List`s da classe `BaseDados`: clientes, veículos, vagas, movimentações, histórico e configuração. Ao abrir o programa, `DadosDemonstracao` preenche a base com 8 clientes, 6 veículos, 20 vagas e movimentações de exemplo. Nada é gravado em disco.
 
-- Se um arquivo estiver corrompido, o sistema oferece guardar uma cópia e recriar os dados de demonstração.
-- **Configurações > Restaurar dados** volta ao estado inicial, guardando uma cópia em `dados/backup_...`.
+- **Configurações > Restaurar dados** descarta as alterações e volta aos dados de demonstração.
 - **Configurações > Simular lotação** ocupa todas as vagas livres com veículos fictícios.
